@@ -54,6 +54,7 @@ test('search → product → basket ranks retailers', async ({ page }) => {
   await expect(h1(page)).toHaveText('Korpa')
   await expect(page.getByRole('heading', { name: 'Cela korpa' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Nepotpune korpe' })).toBeVisible()
+  await page.getByText('Nepotpune korpe').click()
   await expect(page.getByText('Nedostaje 1 proizvod')).toBeVisible()
   await expectNoViolations(page)
 })

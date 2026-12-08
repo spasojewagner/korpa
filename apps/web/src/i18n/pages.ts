@@ -1,4 +1,9 @@
 export const pageCopy = {
+  basketBest: 'Najjeftinije za celu korpu',
+  basketSpread: 'Do {amount} jeftinije nego u najskupljem formatu.',
+  basketDiff: '+{amount}',
+  basketShowAll: 'Prikaži sve ({n})',
+  basketShowLess: 'Prikaži manje',
   basketSplitHeading: 'Najjeftinije po stavci',
   basketSplitNote: 'Za ovu cenu kupuješ svaku stavku tamo gde je najjeftinija. To može značiti obilazak više prodavnica. Trošak puta nije uračunat. Podaci razlikuju formate trgovaca, ne pojedinačne prodavnice.',
   basketSplitSaving: 'Ušteda prema najjeftinijoj celoj korpi u jednom formatu: {saving}.',
