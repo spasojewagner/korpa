@@ -12,12 +12,13 @@ import { Icon } from './Icon'
 
 type Proposal = Schemas['AiBasketItem'] & { selected: string }
 
-export function BasketAssistant() {
+/** Open by default; the basket page closes it when the basket already has items. */
+export function BasketAssistant({ defaultOpen = true }: { defaultOpen?: boolean }) {
   const status = useQuery({
     queryKey: ['ai-status'], queryFn: assistantStatus, staleTime: Infinity, gcTime: Infinity,
     retry: false, retryOnMount: false, refetchOnMount: false, refetchOnWindowFocus: false, refetchOnReconnect: false,
   })
-  return status.isSuccess && status.data.enabled ? <AssistantForm /> : null
+  return status.isSuccess && status.data.enabled ? <AssistantForm defaultOpen={defaultOpen} /> : null
 }
 
 function Budget({ budget, total }: { budget: number | null; total: number }) {
@@ -49,13 +50,14 @@ function Budget({ budget, total }: { budget: number | null; total: number }) {
   )
 }
 
-function AssistantForm() {
+function AssistantForm({ defaultOpen }: { defaultOpen: boolean }) {
   const i18n = usePageI18n()
   const { t, tr } = i18n
   const a = assistantText(i18n)
   const id = useId()
   const field = useRef<HTMLTextAreaElement>(null)
   const section = useRef<HTMLElement>(null)
+  const [open, setOpen] = useState(() => defaultOpen || window.location.hash === '#pomocnik')
   const current = useBasket()
   const [sentence, setSentence] = useState('')
   const [proposals, setProposals] = useState<Proposal[]>([])
@@ -113,17 +115,19 @@ function AssistantForm() {
     <section id="pomocnik" ref={section} aria-labelledby={`${id}-title`}
       className="my-8 scroll-mt-6 overflow-hidden rounded-xl border border-line bg-paper-raised">
       <div aria-hidden="true" className="kilim" />
-      <div className="p-5 sm:p-8">
+      <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 p-5 sm:px-8 [&::-webkit-details-marker]:hidden">
+        <h2 id={`${id}-title`} className="flex items-center gap-3 font-display text-2xl font-semibold sm:text-3xl">
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-brand text-paper">
+            <Icon name="sparkles" className="size-5" />
+          </span>
+          {a('assistantLabel')}
+        </h2>
+        <Icon name="arrowRight" className={`size-5 shrink-0 text-ink-muted transition-transform ${open ? 'rotate-90' : ''}`} />
+      </summary>
+      <div className="px-5 pb-5 sm:px-8 sm:pb-8">
         <form onSubmit={submit} aria-busy={mutation.isPending} className="flex flex-col gap-4">
-          <div>
-            <h2 id={`${id}-title`} className="flex items-center gap-3 font-display text-2xl font-semibold sm:text-3xl">
-              <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-brand text-paper">
-                <Icon name="sparkles" className="size-5" />
-              </span>
-              <label htmlFor={id}>{a('assistantLabel')}</label>
-            </h2>
-            <p className="mt-2 max-w-2xl text-ink-soft">{a('assistantIntro')}</p>
-          </div>
+          <p className="max-w-2xl text-ink-soft">{a('assistantIntro')}</p>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-ink-muted">{a('assistantExamples')}</span>
             {assistantExamples.map((example) => (
@@ -132,7 +136,7 @@ function AssistantForm() {
               </button>
             ))}
           </div>
-          <textarea id={id} ref={field} value={sentence} onChange={(event) => setSentence(event.target.value)}
+          <textarea id={id} ref={field} aria-labelledby={`${id}-title`} value={sentence} onChange={(event) => setSentence(event.target.value)}
             required minLength={3} maxLength={300} rows={3} placeholder={a('assistantPlaceholder')}
             aria-invalid={fieldError || undefined} aria-describedby={`${id}-count ${id}-note${fieldError ? ` ${id}-error` : ''}`}
             className="w-full rounded-lg border-2 border-ink-muted bg-white p-4 text-lg placeholder:text-ink-muted focus:border-brand" />
@@ -204,6 +208,7 @@ function AssistantForm() {
           </div>
         )}
       </div>
+      </details>
     </section>
   )
 }

@@ -3,7 +3,7 @@ import { Icon, SearchForm } from '../components'
 import { sectionsCopy } from '../i18n/home-sections'
 import { useI18n } from '../i18n/I18nProvider'
 import { fetchIndex, latestPoint } from '../lib/analytics'
-import { formatChange, formatDate, formatIndex, formatMonth } from '../lib/format'
+import { formatChange, formatDate, formatIndex, formatMonth, formatNumber } from '../lib/format'
 import { useStatic, type HomeData } from './home-data'
 
 function How() {
@@ -45,16 +45,16 @@ function Browse({ data }: { data: HomeData | null }) {
       {data && data.categories.length > 0 && (
         <>
           <h3 className="mt-12 font-display text-2xl font-semibold">{tr(sectionsCopy.categoriesHeading)}</h3>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-5 grid rounded-lg border border-line bg-white px-2 sm:grid-cols-2 sm:gap-x-6 sm:px-4 lg:grid-cols-3">
             {data.categories.map((category) => (
-              <li key={category.code}>
+              <li key={category.code} className="border-b border-line last:border-b-0">
                 <Link to="/pretraga" search={{ kategorija: category.code }}
-                  className="card-link flex min-h-16 items-center gap-4 rounded-lg border border-line bg-white px-4 py-3 text-ink">
-                  <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-subtle text-brand">
-                    <svg className="size-5"><use href={`/icons/categories.svg#c${category.code}`} /></svg>
+                  className="group flex min-h-14 items-center gap-3 rounded-md px-2 py-2 text-ink hover:bg-paper-raised">
+                  <svg aria-hidden="true" className="size-5 shrink-0 text-brand"><use href={`/icons/categories.svg#c${category.code}`} /></svg>
+                  <span className="flex-1 text-[0.95rem] leading-snug group-hover:underline group-hover:underline-offset-4">{category.name}</span>
+                  <span className="text-sm text-ink-muted tabular-nums">
+                    {formatNumber(category.n_products)}<span className="sr-only"> {tp('basketItems', category.n_products).replace(/^\S+\s/, '')}</span>
                   </span>
-                  <span className="flex-1 leading-snug">{category.name}</span>
-                  <span className="text-sm text-ink-muted tabular-nums">{tp('basketItems', category.n_products)}</span>
                 </Link>
               </li>
             ))}
