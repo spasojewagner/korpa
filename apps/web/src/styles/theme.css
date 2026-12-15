@@ -72,7 +72,7 @@
   p { text-wrap: pretty; }
   :focus-visible {
     outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
   header.bg-brand-deep { --color-focus: var(--color-paper); }
   @media (prefers-reduced-motion: reduce) {
